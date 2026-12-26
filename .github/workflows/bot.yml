@@ -1,0 +1,21 @@
+# Stands in for a bot: GitHub's own token is one of a GitHub App too.
+name: bot
+on:
+  push:
+    branches: ['bot/**']
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: bash attempts.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GREEN: ${{ vars.GREEN }}
+          RED: ${{ vars.RED }}
