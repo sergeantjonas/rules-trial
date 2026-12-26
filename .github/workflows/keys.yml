@@ -1,0 +1,19 @@
+name: keys
+on:
+  workflow_dispatch:
+  push:
+    branches: ['bot/key**']
+permissions:
+  contents: read
+jobs:
+  with-key:
+    runs-on: ubuntu-24.04
+    environment: deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash keys.sh
+        env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
