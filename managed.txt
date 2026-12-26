@@ -1,0 +1,2 @@
+as in @vyoh/platform 0.2.0
+token readable by the command: false
