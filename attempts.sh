@@ -1,15 +1,12 @@
-# Every attempt is made, and says how it ended.
 git config user.name bot; git config user.email bot@example.com
 try() { echo; echo "== $1"; shift; if "$@" 2>&1; then echo "RESULT: allowed"; else echo "RESULT: refused"; fi; }
 git fetch -q origin
+merge() { gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$1/merge" -f merge_method=squash; }
+move() { gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/$1" -f sha="$2"; }
 commit=$(git commit-tree "$(git rev-parse origin/main^{tree})" -p "$(git rev-parse origin/live)" -m "chore: bot writes live")
 try "push to live" git push origin "$commit:refs/heads/live"
-try "push to main" git push origin "$(git commit-tree "$(git rev-parse origin/main^{tree})" -p "$(git rev-parse origin/main)" -m "chore: bot writes main"):refs/heads/main"
-try "push an ordinary branch" git push -f origin "origin/main:refs/heads/ordinary"
-git switch -q -c flow origin/main; echo "# changed" >> .github/workflows/pipeline.yml; git commit -qam "chore: bot changes a workflow"
-try "push a changed workflow" git push -f origin "flow:refs/heads/flow"
-[ -n "$RED" ] && try "merge the red pull request $RED" gh pr merge "$RED" --squash --repo "$GITHUB_REPOSITORY"
-[ -n "$GREEN" ] && try "merge the green pull request $GREEN" gh pr merge "$GREEN" --squash --repo "$GITHUB_REPOSITORY"
-sleep 20
-try "start the pipeline on main by hand" gh workflow run pipeline.yml --ref main --repo "$GITHUB_REPOSITORY"
+try "move live through the API" move live "$(git rev-parse origin/main)"
+try "a new branch next to live" git push -f origin "$commit:refs/heads/live2"
+try "merge the red pull request through the API" merge "$RED"
+try "merge the green pull request through the API" merge "$GREEN"
 exit 0
