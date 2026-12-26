@@ -1,0 +1,23 @@
+name: updates
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  statuses: write
+jobs:
+  renovate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          docker run --rm -v "$PWD/updates:/updates:ro" -e RENOVATE_CONFIG_FILE=/updates/config.js \
+            -e RENOVATE_TOKEN -e TRIAL_REPO -e LOG_LEVEL=debug \
+            renovate/renovate:45.55.0@sha256:04203d0da3ab0e6c4d8aad6790275f18a934d1569d7194ede403192509b92756
+        env:
+          RENOVATE_TOKEN: ${{ github.token }}
+          TRIAL_REPO: ${{ github.repository }}
