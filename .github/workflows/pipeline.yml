@@ -16,5 +16,46 @@ jobs:
   main:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     steps:
-      - run: echo "main ran for ${{ github.event_name }} at ${{ github.sha }}"
+      # Stands in for the upload of an image.
+      - id: push
+        run: echo "digest=sha256:$(printf %s "$GITHUB_SHA" | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+  # A job of its own, because every step of a job can get at its secrets, and a
+  # deploy that failed can be repeated alone. This one has the key that writes to
+  # the `deploy` branch, which decides what goes live, and that key stays valid
+  # until someone removes it. So besides what is GitHub's own, nothing of others
+  # is fetched or run here: no pnpm, and from npm only our own package, without
+  # the libraries that its other commands use. Node and npm are the machine's.
+  deploy:
+    needs: main
+    if: github.event_name == 'push' # the template asks for a variable of the repo
+    runs-on: ubuntu-24.04
+    # The command gives up after 12 minutes, and has to be able to say why.
+    timeout-minutes: 20
+    # GitHub opens it to main only.
+    environment: deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version that main names. npm only downloads it, and installs nothing.
+      # With another folder as its prefix it does not ask for the project's Node.
+      # Of a range it would take the newest version, which nobody merged. The file is
+      # for a project that got the packages from a checkout of their repo.
+      - run: |
+          version=$(node --print 'require("./package.json").devDependencies["@vyoh/platform"]')
+          if [[ ! $version =~ ^([0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z.-]+)?|file:\./[0-9a-z.-]+\.tgz)$ ]]; then
+            echo "package.json has to name one exact version of @vyoh/platform, and not $version."
+            exit 1
+          fi
+          npm pack --prefix "$RUNNER_TEMP" --pack-destination "$RUNNER_TEMP" "@vyoh/platform@$version"
+          tar -xzf "$RUNNER_TEMP"/vyoh-platform-*.tgz -C "$RUNNER_TEMP"
+      - run: node "$RUNNER_TEMP/package/dist/cli.js" deploy
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          # The image that the job before this one tested and uploaded. As a
+          # variable, because text in the command itself could run as one.
+          DEPLOY_DIGEST: ${{ needs.main.outputs.digest }}

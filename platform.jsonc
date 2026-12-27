@@ -1,7 +1,5 @@
 {
-  "$schema": "./node_modules/@vyoh/platform/project.schema.json",
-  "name": "hello", // a-z, 0-9 and dashes; folder, image and container
-  "address": "hello.vyoh.gg",
-  "audience": "users", // "users", or "me" for a personal tool
-  "database": "postgres-18"
+  "name": "rules-trial", // only a trial, and not on the server's list
+  "address": "hello.vyoh.gg", /* its number is higher, so the wait ends at once */
+  "audience": "me",
 }

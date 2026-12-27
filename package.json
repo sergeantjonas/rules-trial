@@ -9,7 +9,7 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.14.0",
+      "version": "26.15.1",
       "onFail": "download"
     }
   },
@@ -37,7 +37,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
-    "@vyoh/platform": "0.1.1",
+    "@vyoh/platform": "file:./vyoh-platform-f7aed38.tgz",
     "class-variance-authority": "0.7.1",
     "drizzle-kit": "1.0.0-rc.5",
     "react": "19.3.0",
