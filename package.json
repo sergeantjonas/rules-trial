@@ -5,7 +5,7 @@
   "description": "An empty project, ready to become something.",
   "license": "UNLICENSED",
   "type": "module",
-  "packageManager": "pnpm@11.28.13+sha512.d5caa9cdcd6067ac2902f9f44daa00b1288a73babf1e98f4f375b3a7583b1894b4d49f7527da8f5e1530198bb10e03adba321a1f015429dc2946ce8a7a9a8c65",
+  "packageManager": "pnpm@11.29.1+sha512.c13adfdbf6ba9addb9714ca4dc9538819d49c16ed3f142ff1d509c259df825378f6884aa6c673b0c67ded5d08e7ca5e052393a4d638f72ef3981472989836c73",
   "devEngines": {
     "runtime": {
       "name": "node",
@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-query": "5.108.9",
@@ -43,14 +43,14 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.4.4",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
     "vitest": "5.1.2"
   },
   "dependencies": {
     "@vyoh/server": "0.1.1",
     "drizzle-orm": "1.0.0-rc.5",
-    "fastify": "5.12.9",
+    "fastify": "5.12.10",
     "pg": "8.23.1",
     "zod": "4.6.7"
   }
